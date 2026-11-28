@@ -18,10 +18,13 @@ body{overflow-x:hidden;background:var(--bg);color:var(--ink);font:14px/1.65 -app
 .wrap{max-width:1180px;margin:0 auto;padding:0 18px 60px}
 
 /* ---------- 顶部 Hero（Apple 风格）---------- */
-.hero{position:relative;overflow:hidden;border-radius:0 0 30px 30px;
+.hero{position:relative;overflow:hidden;border-radius:0 0 30px 30px;background:#0b1620;color:#fff}
+/* 视差层：独立于内容，滚动时以约 0.4 倍速位移，形成「背景比页面慢」的纵深 */
+.hero-bg{position:absolute;left:0;right:0;top:-46%;height:192%;
   background:linear-gradient(180deg,rgba(6,14,24,.16) 0%,rgba(6,14,24,.38) 52%,rgba(6,14,24,.66) 100%),
     url(assets/tianchi-hero.jpg) center 58%/cover no-repeat;
-  color:#fff}
+  will-change:transform;transform:translate3d(0,0,0);transition:none}
+@media (prefers-reduced-motion:reduce){.hero-bg{transform:none!important}.hero-in{transform:none!important;opacity:1!important}}
 .hero::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 0%,transparent 45%,rgba(4,10,18,.22) 100%);pointer-events:none}
 .hero-in{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:56px 22px 60px}
 .eyebrow{font-size:11px;letter-spacing:.22em;color:rgba(214,232,248,.82);font-weight:600;text-transform:uppercase;margin-bottom:14px}
@@ -184,6 +187,7 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-si
 <body>
 
 <div class="hero">
+  <div class="hero-bg" aria-hidden="true"></div>
   <div class="hero-in">
     <div class="eyebrow">Changbai Mountain · Daily Log</div>
     <h1>长白山开了吗</h1>
@@ -538,6 +542,32 @@ function bindTip(){
 }
 
 /* 历史锚点表已移除，不再填充 */
+
+/* ---------- Hero 视差（背景慢速位移 + 标题轻微上浮淡出）---------- */
+(function(){
+  const hero = document.querySelector('.hero');
+  if(!hero) return;
+  const bg = hero.querySelector('.hero-bg');
+  const inn = hero.querySelector('.hero-in');
+  if(!bg || !inn) return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let h = 0, ticking = false;
+  const measure = ()=>{ h = hero.offsetHeight || 400; };
+  const update = ()=>{
+    const y = window.scrollY || window.pageYOffset || 0;
+    if(y <= h + 60){
+      bg.style.transform = `translate3d(0,${(y*0.42).toFixed(2)}px,0)`;
+      const k = Math.max(0, (y - h*0.42) / (h*0.58));   // 前 42% 保持清晰，之后才淡出
+      inn.style.transform = `translate3d(0,${(y*0.14).toFixed(2)}px,0)`;
+      inn.style.opacity = (1 - Math.min(1,k)*0.85).toFixed(3);
+    }
+    ticking = false;
+  };
+  const onScroll = ()=>{ if(!ticking){ ticking = true; requestAnimationFrame(update); } };
+  measure(); update();
+  window.addEventListener('resize', measure, {passive:true});
+  window.addEventListener('scroll', onScroll, {passive:true});
+})();
 
 renderScen();
 renderLegend();
