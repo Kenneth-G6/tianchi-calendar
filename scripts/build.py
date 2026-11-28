@@ -436,6 +436,10 @@ def main():
     if not latest:
         print("[fatal] 无有效日期", file=sys.stderr); sys.exit(1)
     end = datetime.date.fromisoformat(latest)
+    # 页面要能显示「今天」：当天即便尚无官方公报，也要占一格（否则 19:00 打开是空白）
+    today_cst = datetime.datetime.now(CST).date()
+    if today_cst > end and today_cst.year == end.year:
+        end = today_cst
     serial, d = [], START_DATE
     while d <= end:
         k = d.isoformat()
@@ -475,6 +479,107 @@ def main():
     rate = round(len(play) / len(rec) * 100, 1) if rec else 0
     gap = len(yv) - len(rec)
 
+    # 4.7) 旁证预估：官方逐日公报缺位（澎湃政务号整日批量延迟入库，实测 19–47 小时）时，
+    #      用「天池气象 × 历史分档率 × 票务」给出可证伪的「估」，并在官方入库后自动比对更正。
+    xc = fetch_qunar_status()
+    try:
+        import signals as SIG
+    except Exception as e:  # noqa: BLE001
+        SIG = None
+        print(f"[est] signals 模块不可用：{type(e).__name__}: {e}", file=sys.stderr)
+
+    PROV = os.path.join(DATA, "provisional.json")
+    CORR = os.path.join(DATA, "corrections.json")
+    prov = {}
+    if os.path.exists(PROV):
+        try:
+            prov = {r["date"]: r for r in json.load(open(PROV, encoding="utf-8"))}
+        except Exception:
+            prov = {}
+    corr = {}
+    if os.path.exists(CORR):
+        try:
+            corr = {r["date"]: r for r in json.load(open(CORR, encoding="utf-8"))}
+        except Exception:
+            corr = {}
+
+    cal = {}
+    if SIG:
+        truth = {}
+        for x in serial:
+            if x["level"] != "daily" or x["status"] == "NO_RECORD":
+                continue
+            sl = x.get("slopes") or {}
+            truth[x["date"]] = {sk: (sl.get(sk) or {}).get("s", "NO_RECORD")
+                                for sk in ("n", "w", "s")}
+        try:
+            wx = SIG.load_history(os.path.join(DATA, "weather_hist.json"),
+                                  START_DATE.isoformat(), end.isoformat(), today_cst)
+        except Exception as e:  # noqa: BLE001
+            wx = {}
+            print(f"[est] 气象取数失败：{type(e).__name__}: {e}", file=sys.stderr)
+        for d0 in list(truth):
+            if d0 in wx:
+                truth[d0]["_gust"] = wx[d0]["gust"]
+        cal = SIG.build_calibration(truth)
+        print("[est] 阵风–可游率单调性 corr:",
+              {k: cal[k]["corr"] for k in ("n", "w", "s")})
+        for sk, nm in (("n", "北"), ("w", "西"), ("s", "南")):
+            print(f"[est]   {nm}坡分档:",
+              " | ".join(f"{r['lo']}-{r['hi']}: {r['rate']}%({r['n']}天)" for r in cal[sk]["bins"]))
+
+        # (a) 已核实的日子：与旧预估比对，不同则记入更正
+        for d0, rec0 in list(prov.items()):
+            if d0 not in truth or rec0.get("resolved"):
+                continue
+            real = {sk: truth[d0][sk] for sk in ("n", "w", "s")}
+            est = {sk: (rec0.get("s" + sk) or "NO_RECORD") for sk in ("n", "w", "s")}
+
+            def _b(s):
+                return "可游" if s in PLAY else ("存疑" if s == "UNCERTAIN" else "不可游")
+
+            diffs = {sk: {"est": est[sk], "real": real[sk], "est_b": _b(est[sk]), "real_b": _b(real[sk])}
+                     for sk in ("n", "w", "s") if _b(est[sk]) != _b(real[sk])}
+            rec0["resolved"] = {"at": datetime.datetime.now(CST).strftime("%Y-%m-%d %H:%M"),
+                                "real": real, "diffs": diffs}
+            if diffs:
+                corr[d0] = {"date": d0, "est": est, "real": real, "diffs": diffs,
+                            "at": rec0["resolved"]["at"]}
+            print(f"[est] {d0} 官方入库 → 比对：{'一致' if not diffs else '有差异 ' + ','.join(diffs)}")
+
+        # (b) 官方缺位且无预估的最近若干天：出「估」
+        cutoff = (today_cst - datetime.timedelta(days=4)).isoformat()
+        for x in serial:
+            if x["status"] != "NO_RECORD" or x["date"] < cutoff:
+                continue
+            if x["date"] in prov:
+                continue
+            q = xc if x["date"] == today_cst.isoformat() else None
+            e0 = SIG.estimate_day(x["date"], wx, cal, truth, qunar=q)
+            if e0:
+                prov[x["date"]] = e0
+                print(f"[est] {x['date']} 预估 北={e0['sn']}({e0['conf']['n']}) "
+                      f"西={e0['sw']}({e0['conf']['w']}) 南={e0['ss']}({e0['conf']['s']}) "
+                      f"| 阵风{e0['sig']['gust']}km/h")
+        # 每日刷新「今天」的预估（气象更新更准）
+        if today_cst.isoformat() in prov and today_cst.isoformat() in wx:
+            q = xc
+            e0 = SIG.estimate_day(today_cst.isoformat(), wx, cal, truth, qunar=q)
+            if e0:
+                e0["resolved"] = prov[today_cst.isoformat()].get("resolved")
+                prov[today_cst.isoformat()] = e0
+
+        try:
+            old = json.load(open(PROV, encoding="utf-8")) if os.path.exists(PROV) else []
+        except Exception:
+            old = []
+        merged = {r["date"]: r for r in old}
+        merged.update(prov)
+        json.dump(sorted(merged.values(), key=lambda r: r["date"]),
+                  open(PROV, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        json.dump(sorted(corr.values(), key=lambda r: r["date"]),
+                  open(CORR, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
     D = []
     for x in serial:
         sl = x.get("slopes") or {}
@@ -486,12 +591,26 @@ def main():
                   "sw": (sl.get("w") or {}).get("s", "NO_RECORD"),
                   "ss": (sl.get("s") or {}).get("s", "NO_RECORD"),
                   "gw": ((sl.get("w") or {}).get("g") or "")[:60],
-                  "gs": ((sl.get("s") or {}).get("g") or "")[:45]})
-    payload = json.dumps({"days": D, "stats": dict(month=month, reason=dict(reason))},
+                  "gs": ((sl.get("s") or {}).get("g") or "")[:45],
+                  "e": (lambda r: None if not r else {
+                      "n": r.get("sn"), "w": r.get("sw"), "s": r.get("ss"),
+                      "c": r.get("conf") or {}, "at": (r.get("at") or "")[:16],
+                      "sig": r.get("sig") or {},
+                      "nt": {k: (((r.get("notes") or {}).get(k) or {}).get("notes") or [])[:2]
+                             for k in ("n", "w", "s")},
+                      "pp": {k: ((r.get("notes") or {}).get(k) or {}).get("p")
+                             for k in ("n", "w", "s")},
+                  })(prov.get(x["date"])) if x["status"] == "NO_RECORD" else None,
+                  "cr": (lambda r: None if not r else {
+                      "est": r.get("est"), "real": r.get("real"),
+                      "d": r.get("diffs") or {}, "at": (r.get("at") or "")[:16]
+                  })(corr.get(x["date"]))})
+    est_meta = {"cal": cal, "np": len(prov)}
+    payload = json.dumps({"days": D, "stats": dict(month=month, reason=dict(reason)),
+                          "est": est_meta},
                          ensure_ascii=False, separators=(",", ":"))
 
     # 5.5) 交叉验证：票务平台侧写（官方公报之外的独立信号）
-    xc = fetch_qunar_status()
     try:
         hist_xc = json.load(open(CROSSCHECK, encoding="utf-8")) if os.path.exists(CROSSCHECK) else []
         if not isinstance(hist_xc, list):

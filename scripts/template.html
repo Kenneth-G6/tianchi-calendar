@@ -75,6 +75,9 @@ h1{font-size:clamp(34px,5.4vw,60px);line-height:1.02;font-weight:600;letter-spac
 .cell.dim{opacity:.22}
 .cell.media{outline:2px dashed rgba(142,32,32,.5);outline-offset:-2px}
 .cell.single::after{content:"";position:absolute;top:1.5px;right:1.5px;width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.9)}
+/* 旁证预估：官方公报未发时，用气象×历史分档率×票务给出的「估」。斜纹 + 角标，视觉上永不与官方结论等权重 */
+.cell.est{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 3px,rgba(255,255,255,0) 3px 7px);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85)}
+.cell.est::after{content:"估";position:absolute;right:2px;bottom:0;font-size:8px;line-height:1.2;font-weight:800;color:rgba(255,255,255,.92);letter-spacing:0}
 
 #tip{position:fixed;pointer-events:none;z-index:99;background:#16181d;color:#fff;padding:10px 12px;border-radius:9px;font-size:12px;line-height:1.6;max-width:320px;box-shadow:0 8px 28px rgba(0,0,0,.28);opacity:0;transition:opacity .12s;transform:translateY(4px)}
 #tip.on{opacity:1;transform:translateY(0)}
@@ -82,6 +85,9 @@ h1{font-size:clamp(34px,5.4vw,60px);line-height:1.02;font-weight:600;letter-spac
 #tip .ts{display:inline-block;font-size:11px;padding:1px 7px;border-radius:5px;margin-left:6px;vertical-align:1px}
 #tip .tr{color:#b9bfc6;font-size:11.5px;margin-top:5px}
 #tip .tg{margin-top:6px;color:#e7e9ec;font-size:11.5px;border-top:1px solid #33373d;padding-top:6px;max-height:110px;overflow:hidden}
+#tip .te{margin-top:7px;font-size:11.5px;line-height:1.55;color:#cfd4da;background:rgba(255,255,255,.06);border-left:2px solid #d8a33a;border-radius:4px;padding:5px 7px}
+#tip .te b{color:#f0c866}
+.hero .today .estc{display:inline-block;margin-left:6px;padding:1px 6px;border:1px solid rgba(240,200,102,.55);border-radius:20px;color:#f0c866;font-size:10.5px;font-weight:600}
 
 /* ---------- 折叠说明 ---------- */
 .hint{font-size:12px;color:#8b9298;margin-top:16px;line-height:1.8}
@@ -324,6 +330,10 @@ let curYear = +YEARS[YEARS.length-1];
 
 const S = dt => (dt && dt[SL[SLOPE].k]) || 'NO_RECORD';
 const G = dt => (dt && dt[SL[SLOPE].g]) || '';
+/* 旁证预估：仅在官方状态为 NO_RECORD 时生效 */
+const ES = dt => (dt && dt.e && !(dt[SL[SLOPE].k] && dt[SL[SLOPE].k]!=='NO_RECORD'))
+                  ? ((dt.e[SL[SLOPE].k.charAt(1)]) || null) : null;
+const ECF = dt => (dt && dt.e && dt.e.c) ? (dt.e.c[SL[SLOPE].k.charAt(1)]||'') : '';
 
 function statOf(year, sk){
   const key = SL[sk || SLOPE].k;
@@ -340,19 +350,33 @@ function rateOf(year, sk){ const x=statOf(year, sk); return x.rec ? Math.round(x
 
 /* ---------- 三坡切换 ---------- */
 const TODAY = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date());
+const ESTLAB = {OPEN:'偏开放',OPEN_DELAY:'偏开放',PARTIAL:'部分可游',UNCERTAIN:'难判',
+                VEHICLE_STOP:'偏关闭',CLOSED_TIANCHI:'偏关闭',CLOSED_AREA:'偏关闭',
+                CLOSED_REPAIR:'偏关闭',CLOSED_SEASON:'闭园期',NO_RECORD:'无判据'};
 function mdOf(d){return String(+d.slice(5,7))+'月'+String(+d.slice(8,10))+'日';}
 function renderToday(){
   const el=document.getElementById('today'); if(!el) return;
   const td=map[TODAY];
-  const st=td?SPEC[S(td)].n:'';
+  const st=td?S(td):'NO_RECORD';
+  const es=td?ES(td):null;
   const right=[];
   if(BOOK && BOOK.ok){
-    right.push('主峰票当日'+(BOOK.tb?'仍可预订':'已不可订'));
-    if(BOOK.at) right.push('票务抓于 '+BOOK.at.slice(11,16));
+    const hm = BOOK.at ? (+BOOK.at.slice(11,13)*60 + +BOOK.at.slice(14,16)) : null;
+    const inWin = hm!=null && hm>=420 && hm<930;   // 07:00–15:30 才是票务判据窗口
+    if(inWin) right.push('主峰票当日'+(BOOK.tb?'仍可预订':'已不可订'));
+    else right.push('票务快照'+(BOOK.tb?'今日可订':'今日不可订')+'（非营业判断窗口，仅记录）');
+    if(BOOK.at) right.push('抓于 '+BOOK.at.slice(11,16));
   }
-  el.innerHTML = td
-    ? `今日 <b>${mdOf(TODAY)}</b> ${SL[SLOPE].sub}：<b>${st}</b>` + (right.length?'　｜　'+right.join(' · '):'')
-    : `今日 <b>${mdOf(TODAY)}</b> 官方日报尚未发布` + (right.length?'　｜　'+right.join(' · '):'');
+  let head;
+  if(st!=='NO_RECORD'){
+    head = `今日 <b>${mdOf(TODAY)}</b> ${SL[SLOPE].sub}：<b>${SPEC[st].n}</b>`;
+  }else if(es){
+    head = `今日 <b>${mdOf(TODAY)}</b> ${SL[SLOPE].sub}：官方日报未发 · <b>旁证估「${ESTLAB[es]||SPEC[es].n}」</b>`
+         + `<span class="estc">置信${ECF(td)||'—'}</span>`;
+  }else{
+    head = `今日 <b>${mdOf(TODAY)}</b> 官方日报尚未发布`;
+  }
+  el.innerHTML = head + (right.length?'　｜　'+right.join(' · '):'');
 }
 function renderScen(){
   const el = document.getElementById('scen');
@@ -376,8 +400,10 @@ function renderScen(){
 /* ---------- 图例 ---------- */
 function renderLegend(){
   const el = document.getElementById('legend');
-  el.innerHTML = ORDER.map(k=>`<div class="lg" data-s="${k}"><span class="sw" style="background:${SPEC[k].c}"></span>${SPEC[k].n}</div>`).join('');
-  el.querySelectorAll('.lg').forEach(x=>{
+  el.innerHTML = ORDER.map(k=>`<div class="lg" data-s="${k}"><span class="sw" style="background:${SPEC[k].c}"></span>${SPEC[k].n}</div>`).join('')
+    + `<div class="lg" style="cursor:default;color:#b0842c" title="官方逐日公报未发时，用天池气象 × 历史分档率 × 票务信号给出「估」，斜纹+角标，官方入库后自动比对更正">`
+    + `<span class="sw" style="background:var(--closed);background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.6) 0 2px,rgba(255,255,255,0) 2px 5px)"></span>旁证预估 · 待核</div>`;
+  el.querySelectorAll('.lg[data-s]').forEach(x=>{
     x.onclick = ()=>{
       const s = x.dataset.s;
       active = (active===s) ? null : s;
@@ -422,12 +448,15 @@ function render(year){
         continue;
       }
       const s = S(it);
+      const es = ES(it);
       if(s!=='NO_RECORD'){ rec++; if(PLAY.includes(s)) play++; }
       const cls = ['cell'];
       if(it.lv==='media') cls.push('media');
       if(it.lv==='single') cls.push('single');
-      const fg = (s==='NO_RECORD')?'#b4b9be':'#fff';
-      cells.push(`<div class="${cls.join(' ')}" data-s="${s}" data-k="${key}" style="background:${(SPEC[s]||SPEC.NO_RECORD).c};color:${fg}">${d}</div>`);
+      if(es) cls.push('est');
+      const disp = es || s;
+      const fg = (disp==='NO_RECORD')?'#b4b9be':'#fff';
+      cells.push(`<div class="${cls.join(' ')}" data-s="${disp}" data-k="${key}" style="background:${(SPEC[disp]||SPEC.NO_RECORD).c};color:${fg}">${d}</div>`);
     }
     html += `<div class="mblock">
       <div class="mhead">${m} 月</div>
@@ -445,32 +474,66 @@ function render(year){
 }
 
 const tip = document.getElementById('tip');
-function bindTip(){
-  document.querySelectorAll('.cell[data-k]').forEach(c=>{
-    c.onmouseenter = e=>{
+function fillTip(c, e){
       const it = map[c.dataset.k];
-      const s = S(it), sp = SPEC[s];
+      const stt = S(it), es0 = ES(it), s = es0 || stt, sp = SPEC[s] || SPEC.NO_RECORD;
       const dt = new Date(it.d);
       const wd = '日一二三四五六'[dt.getDay()];
-      let h = `<div class="td">${it.d.replace(/-/g,'.')} 周${wd}<span class="ts" style="background:${sp.c};color:#fff">${sp.n}</span></div>`;
+      let h = `<div class="td">${it.d.replace(/-/g,'.')} 周${wd}<span class="ts" style="background:${sp.c};color:#fff">${es0?('估·'+ESTLAB[es0]):sp.n}</span></div>`;
       h += `<div style="color:#b9bfc6;font-size:11.5px">${SL[SLOPE].name} · ${sp.t}${it.r&&it.r.length?' · 成因：'+it.r.join('、'):''}</div>`;
       const g = G(it);
       if(g) h += `<div class="tg">${g}</div>`;
       if(it.n && it.lv==='media') h += `<div class="tg">媒体口径：${it.n}<br><span style="color:#8b9298">${it.ns||''}</span></div>`;
+      if(it.e){
+        const ck = SL[SLOPE].k.charAt(1);
+        const nt = (it.e.nt && it.e.nt[ck]) || [];
+        const sg = it.e.sig || {};
+        h += `<div class="te"><b>旁证预估（官方未发）</b>　${ESTLAB[it.e[ck]]||'—'} · 置信${((it.e.c||{})[ck])||'—'}`
+           + `<br>天池阵风 ${sg.gust!=null?sg.gust:'—'} km/h（07–17 时最大）`
+           + (sg.snow!=null?`　新增积雪 ${sg.snow} cm`:'') + (sg.tmin!=null?`　最低 ${sg.tmin}℃`:'')
+           + (nt.length?'<br>'+nt.join('<br>'):'')
+           + `<br><span style="color:#8b9298">抓于 ${it.e.at||'—'}，官方公报入库后自动比对更正</span></div>`;
+      }
+      if(it.cr){
+        const dts = it.cr.d || {}; const ks = Object.keys(dts);
+        h += `<div class="te">`
+           + (ks.length
+              ? '官方入库后已更正：' + ks.map(k=>`${SL[k].sub} 原估「${SPEC[dts[k].est]?SPEC[dts[k].est].n:dts[k].est}」→ 实为「${SPEC[dts[k].real]?SPEC[dts[k].real].n:dts[k].real}」`).join('；')
+              : '官方入库后核对：原估与官方结论一致')
+           + `</div>`;
+      }
       const others = ['n','w','s'].filter(k=>k!==SLOPE)
         .map(k=>`${SL[k].sub} ${SPEC[it[SL[k].k]||'NO_RECORD'].n}`).join('　');
       h += `<div class="tr">同一天：${others}</div>`;
       h += `<div class="tr">${it.src||'—'}${it.t?' · '+it.t:''}</div>`;
       tip.innerHTML = h; tip.classList.add('on');
-      const x = Math.min(e.clientX+14, window.innerWidth-330);
-      const y = Math.min(e.clientY+14, window.innerHeight-240);
+      let x, y;
+      if(e && e.clientX != null && e.clientX > 0){
+        x = Math.min(e.clientX+14, window.innerWidth-330);
+        y = Math.min(e.clientY+14, window.innerHeight-240);
+      }else{
+        const r = c.getBoundingClientRect();
+        x = Math.min(r.left, window.innerWidth-330);
+        y = Math.min(r.bottom+8, window.innerHeight-240);
+      }
       tip.style.left = Math.max(8,x)+'px'; tip.style.top = Math.max(8,y)+'px';
-    };
+}
+function bindTip(){
+  document.querySelectorAll('.cell[data-k]').forEach(c=>{
+    c.onmouseenter = e=>fillTip(c, e);
     c.onmouseleave = ()=>tip.classList.remove('on');
-    c.onclick = ()=>{
+    c.onclick = e=>{
       const it = map[c.dataset.k];
-      if(it.u) window.open(it.u, '_blank');
+      if(it.u){ window.open(it.u, '_blank'); return; }
+      if(it.e || it.cr) fillTip(c, e);
     };
+    c.addEventListener('touchstart', e=>{
+      const it = map[c.dataset.k];
+      if(it.e || it.cr){
+        fillTip(c, e.touches[0]);
+        clearTimeout(c._tt); c._tt = setTimeout(()=>tip.classList.remove('on'), 4000);
+      }
+    }, {passive:true});
   });
 }
 
