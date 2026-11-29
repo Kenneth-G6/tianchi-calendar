@@ -1,1 +1,24 @@
-[]
+[
+ {
+  "date": "2026-11-28",
+  "est": {
+   "n": "CLOSED_TIANCHI",
+   "w": "UNCERTAIN",
+   "s": "CLOSED_TIANCHI"
+  },
+  "real": {
+   "n": "CLOSED_AREA",
+   "w": "CLOSED_AREA",
+   "s": "CLOSED_SEASON"
+  },
+  "diffs": {
+   "w": {
+    "est": "UNCERTAIN",
+    "real": "CLOSED_AREA",
+    "est_b": "存疑",
+    "real_b": "不可游"
+   }
+  },
+  "at": "2026-11-29 09:00"
+ }
+]
