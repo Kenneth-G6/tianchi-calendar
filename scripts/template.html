@@ -19,18 +19,30 @@ body{overflow-x:hidden;background:var(--bg);color:var(--ink);font:14px/1.65 -app
 
 /* ---------- 顶部 Hero（Apple 风格）---------- */
 .hero{position:relative;overflow:hidden;background:#0b1620;color:#fff;
-  height:clamp(460px,76vh,760px);display:flex;align-items:flex-end}
+  height:clamp(500px,82vh,840px);display:flex;align-items:flex-end}
 /* 视差层：独立于内容，滚动时以约 0.4 倍速位移，形成「背景比页面慢」的纵深 */
 .hero-bg{position:absolute;left:0;right:0;top:-46%;height:192%;
   background:linear-gradient(180deg,rgba(6,14,24,.14) 0%,rgba(6,14,24,.32) 46%,rgba(6,14,24,.62) 100%),
     url(assets/tianchi-hero.jpg) center 58%/cover no-repeat;
   will-change:transform;transform:translate3d(0,0,0);transition:none}
 @media (prefers-reduced-motion:reduce){.hero-bg{transform:none!important}.hero-in{transform:none!important;opacity:1!important}}
-.hero::after{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(122% 78% at 50% 0%,transparent 42%,rgba(4,10,18,.20) 100%);pointer-events:none}
+.hero::after{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(118% 60% at 50% -8%,transparent 44%,rgba(4,10,18,.24) 100%);pointer-events:none}
 /* 图片与页面底色之间的渐变接续，避免硬切边 */
-.hero-fade{position:absolute;left:0;right:0;bottom:-1px;height:248px;z-index:1;pointer-events:none;
-  background:linear-gradient(180deg,rgba(245,246,248,0) 0%,rgba(245,246,248,.14) 34%,rgba(245,246,248,.52) 64%,rgba(245,246,248,.92) 86%,#f5f6f8 100%)}
-.hero-in{position:relative;z-index:2;max-width:1180px;width:100%;margin:0 auto;padding:0 22px 250px}
+/* ① 景深模糊层：底部图片先失去细节，颜色自然趋同，再叠白才不显"蒙纱" */
+.hero-soft{position:absolute;left:0;right:0;bottom:-1px;height:360px;z-index:1;pointer-events:none;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  -webkit-mask-image:linear-gradient(180deg,transparent 0%,transparent 30%,rgba(0,0,0,.10) 52%,rgba(0,0,0,.34) 70%,rgba(0,0,0,.66) 85%,rgba(0,0,0,.92) 96%,#000 100%);
+  mask-image:linear-gradient(180deg,transparent 0%,transparent 30%,rgba(0,0,0,.10) 52%,rgba(0,0,0,.34) 70%,rgba(0,0,0,.66) 85%,rgba(0,0,0,.92) 96%,#000 100%)}
+/* ② 白层：只在贴近底部的窄带有存在感，中段几乎不着色 */
+.hero-fade{position:absolute;left:0;right:0;bottom:-1px;height:172px;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,
+    rgba(245,246,248,0) 0%,
+    rgba(245,246,248,.04) 34%,
+    rgba(245,246,248,.16) 56%,
+    rgba(245,246,248,.42) 74%,
+    rgba(245,246,248,.76) 88%,
+    #f5f6f8 100%)}
+.hero-in{position:relative;z-index:2;max-width:1180px;width:100%;margin:0 auto;padding:0 22px 268px}
 .eyebrow{font-size:11px;letter-spacing:.22em;color:rgba(214,232,248,.86);font-weight:600;text-transform:uppercase;margin-bottom:16px}
 h1{font-size:clamp(40px,6.4vw,82px);line-height:1.0;font-weight:600;letter-spacing:-.038em;color:#fff}
 
@@ -160,11 +172,12 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-si
 
 @media(max-width:980px){.months{grid-template-columns:repeat(3,minmax(0,1fr))}.vgrid{grid-template-columns:1fr}.slopes{grid-template-columns:1fr}}
 @media(max-width:640px){
-  .hero{height:clamp(340px,60vh,520px)}
+  .hero{height:clamp(360px,66vh,566px)}
   .hero-bg{background:linear-gradient(180deg,rgba(6,14,24,.14) 0%,rgba(6,14,24,.34) 46%,rgba(6,14,24,.66) 100%),
       url(assets/tianchi-hero-960.jpg) center 55%/cover no-repeat}
-  .hero-fade{height:158px}
-  .hero-in{padding:0 16px 162px}
+  .hero-fade{height:128px}
+  .hero-soft{height:236px}
+  .hero-in{padding:0 16px 206px}
   .todaybar{margin-top:18px;padding:10px 12px;font-size:12px}
   .scen{gap:6px;margin-top:16px}
   .scen button{padding:10px 9px 9px;border-radius:13px}
@@ -191,6 +204,7 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-si
 
 <div class="hero">
   <div class="hero-bg" aria-hidden="true"></div>
+  <div class="hero-soft" aria-hidden="true"></div>
   <div class="hero-fade" aria-hidden="true"></div>
   <div class="hero-in">
     <div class="eyebrow">Changbai Mountain · Daily Log</div>
