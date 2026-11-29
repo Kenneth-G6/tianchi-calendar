@@ -18,25 +18,24 @@ body{overflow-x:hidden;background:var(--bg);color:var(--ink);font:14px/1.65 -app
 .wrap{max-width:1180px;margin:0 auto;padding:0 18px 60px}
 
 /* ---------- 顶部 Hero（Apple 风格）---------- */
-.hero{position:relative;overflow:hidden;border-radius:0 0 30px 30px;background:#0b1620;color:#fff}
+.hero{position:relative;overflow:hidden;background:#0b1620;color:#fff;
+  height:clamp(460px,76vh,760px);display:flex;align-items:flex-end}
 /* 视差层：独立于内容，滚动时以约 0.4 倍速位移，形成「背景比页面慢」的纵深 */
 .hero-bg{position:absolute;left:0;right:0;top:-46%;height:192%;
-  background:linear-gradient(180deg,rgba(6,14,24,.16) 0%,rgba(6,14,24,.38) 52%,rgba(6,14,24,.66) 100%),
+  background:linear-gradient(180deg,rgba(6,14,24,.14) 0%,rgba(6,14,24,.32) 46%,rgba(6,14,24,.62) 100%),
     url(assets/tianchi-hero.jpg) center 58%/cover no-repeat;
   will-change:transform;transform:translate3d(0,0,0);transition:none}
 @media (prefers-reduced-motion:reduce){.hero-bg{transform:none!important}.hero-in{transform:none!important;opacity:1!important}}
-.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 0%,transparent 45%,rgba(4,10,18,.22) 100%);pointer-events:none}
-.hero-in{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:56px 22px 60px}
-.eyebrow{font-size:11px;letter-spacing:.22em;color:rgba(214,232,248,.82);font-weight:600;text-transform:uppercase;margin-bottom:14px}
-h1{font-size:clamp(34px,5.4vw,60px);line-height:1.02;font-weight:600;letter-spacing:-.035em;color:#fff}
-.hero .sub{font-size:clamp(14px,1.5vw,18px);font-weight:400;color:rgba(255,255,255,.8);margin-top:14px;letter-spacing:-.01em;line-height:1.5}
-.hero .meta{color:rgba(255,255,255,.7)}
-.hero .meta b{color:#fff;font-weight:600}
-.hero .today{margin-top:16px;font-size:12.5px;line-height:1.6;color:rgba(255,255,255,.66);letter-spacing:.01em;max-width:760px}
-.hero .today b{color:rgba(255,255,255,.92);font-weight:600}
+.hero::after{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(122% 78% at 50% 0%,transparent 42%,rgba(4,10,18,.20) 100%);pointer-events:none}
+/* 图片与页面底色之间的渐变接续，避免硬切边 */
+.hero-fade{position:absolute;left:0;right:0;bottom:-1px;height:248px;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(245,246,248,0) 0%,rgba(245,246,248,.14) 34%,rgba(245,246,248,.52) 64%,rgba(245,246,248,.92) 86%,#f5f6f8 100%)}
+.hero-in{position:relative;z-index:2;max-width:1180px;width:100%;margin:0 auto;padding:0 22px 250px}
+.eyebrow{font-size:11px;letter-spacing:.22em;color:rgba(214,232,248,.86);font-weight:600;text-transform:uppercase;margin-bottom:16px}
+h1{font-size:clamp(40px,6.4vw,82px);line-height:1.0;font-weight:600;letter-spacing:-.038em;color:#fff}
 
 /* ---------- 三坡切换（分段控件）---------- */
-.scen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:22px 0 0}
+.scen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0 0}
 .scen button{position:relative;font:inherit;text-align:left;cursor:pointer;border:1px solid var(--line);background:#fff;
   border-radius:16px;padding:13px 15px 12px;min-width:0;transition:background .22s,color .22s,border-color .22s,box-shadow .22s,transform .22s}
 .scen button:hover{transform:translateY(-1px)}
@@ -90,7 +89,11 @@ h1{font-size:clamp(34px,5.4vw,60px);line-height:1.02;font-weight:600;letter-spac
 #tip .tg{margin-top:6px;color:#e7e9ec;font-size:11.5px;border-top:1px solid #33373d;padding-top:6px;max-height:110px;overflow:hidden}
 #tip .te{margin-top:7px;font-size:11.5px;line-height:1.55;color:#cfd4da;background:rgba(255,255,255,.06);border-left:2px solid #d8a33a;border-radius:4px;padding:5px 7px}
 #tip .te b{color:#f0c866}
-.hero .today .estc{display:inline-block;margin-left:6px;padding:1px 6px;border:1px solid rgba(240,200,102,.55);border-radius:20px;color:#f0c866;font-size:10.5px;font-weight:600}
+/* ---------- 今日状态条（从 hero 移出，置于日历上方）---------- */
+.todaybar{margin:26px 0 2px;padding:11px 15px;background:var(--card);border:1px solid var(--line);border-radius:12px;
+  font-size:12.5px;line-height:1.65;color:var(--muted);letter-spacing:.01em}
+.todaybar b{color:var(--ink);font-weight:600}
+.todaybar .estc{display:inline-block;margin-left:6px;padding:1px 6px;border:1px solid #dcb15f;border-radius:20px;color:#8a6212;background:#fdf6e6;font-size:10.5px;font-weight:600}
 
 /* ---------- 折叠说明 ---------- */
 .hint{font-size:12px;color:#8b9298;margin-top:16px;line-height:1.8}
@@ -157,19 +160,19 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-si
 
 @media(max-width:980px){.months{grid-template-columns:repeat(3,minmax(0,1fr))}.vgrid{grid-template-columns:1fr}.slopes{grid-template-columns:1fr}}
 @media(max-width:640px){
-  .hero{border-radius:0 0 22px 22px;
-    background:linear-gradient(180deg,rgba(6,14,24,.16) 0%,rgba(6,14,24,.4) 50%,rgba(6,14,24,.68) 100%),
+  .hero{height:clamp(340px,60vh,520px)}
+  .hero-bg{background:linear-gradient(180deg,rgba(6,14,24,.14) 0%,rgba(6,14,24,.34) 46%,rgba(6,14,24,.66) 100%),
       url(assets/tianchi-hero-960.jpg) center 55%/cover no-repeat}
-  .hero-in{padding:38px 16px 42px}
-  .hero .sub{font-size:13.5px;margin-top:10px}
-  .hero .meta{font-size:11.5px;gap:4px 10px}
+  .hero-fade{height:158px}
+  .hero-in{padding:0 16px 162px}
+  .todaybar{margin-top:18px;padding:10px 12px;font-size:12px}
   .scen{gap:6px;margin-top:16px}
   .scen button{padding:10px 9px 9px;border-radius:13px}
   .scen .sl{font-size:9.5px;letter-spacing:.06em}
   .scen .st{font-size:14.5px}
   .scen .sd,.scen .pill{display:none}
   .wrap{padding:0 12px 50px}
-  h1{font-size:21px}
+  h1{font-size:clamp(30px,8.4vw,44px)}
   .months{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
   .tblwrap{display:none}
   .slopes{gap:10px}
@@ -188,21 +191,16 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-si
 
 <div class="hero">
   <div class="hero-bg" aria-hidden="true"></div>
+  <div class="hero-fade" aria-hidden="true"></div>
   <div class="hero-in">
     <div class="eyebrow">Changbai Mountain · Daily Log</div>
     <h1>长白山开了吗</h1>
-    <p class="sub">北坡 · 西坡 · 南坡</p>
-    <div class="meta">
-      <span>{{RANGE}}</span>
-      <span><b>{{TOTAL}}</b> 天</span>
-      <span><b>{{NDAILY}}</b> 篇逐日公报</span>
-      <span>更新 <b>{{BUILT_AT}}</b></span>
-    </div>
-    <p class="today" id="today"></p>
   </div>
 </div>
 
 <div class="wrap">
+
+<p class="todaybar" id="today"></p>
 
 <div class="scen" id="scen"></div>
 
@@ -396,7 +394,7 @@ function renderScen(){
       SLOPE = b.dataset.k;
       active = null;
       try{ history.replaceState(null,'','#'+SLOPE); }catch(e){}
-      renderScen(); renderLegend(); render(curYear);
+      renderScen(); renderLegend(); renderToday(); render(curYear);
     };
   });
 }
