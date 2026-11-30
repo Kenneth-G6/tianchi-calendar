@@ -92,6 +92,8 @@ h1{font-size:clamp(40px,6.4vw,82px);line-height:1.0;font-weight:600;letter-spaci
 /* 旁证预估：官方公报未发时，用气象×历史分档率×票务给出的「估」。斜纹 + 角标，视觉上永不与官方结论等权重 */
 .cell.est{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 3px,rgba(255,255,255,0) 3px 7px);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85)}
 .cell.est::after{content:"估";position:absolute;right:2px;bottom:0;font-size:8px;line-height:1.2;font-weight:800;color:rgba(255,255,255,.92);letter-spacing:0}
+.cell.xv{background-image:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.95),inset 0 0 0 3px rgba(0,0,0,.10)}
+.cell.xv::after{content:"告"}
 
 #tip{position:fixed;pointer-events:none;z-index:99;background:#16181d;color:#fff;padding:10px 12px;border-radius:9px;font-size:12px;line-height:1.6;max-width:320px;box-shadow:0 8px 28px rgba(0,0,0,.28);opacity:0;transition:opacity .12s;transform:translateY(4px)}
 #tip.on{opacity:1;transform:translateY(0)}
@@ -387,8 +389,10 @@ function renderToday(){
   if(st!=='NO_RECORD'){
     head = `今日 <b>${mdOf(TODAY)}</b> ${SL[SLOPE].sub}：<b>${SPEC[st].n}</b>`;
   }else if(es){
-    head = `今日 <b>${mdOf(TODAY)}</b> ${SL[SLOPE].sub}：官方日报未发 · <b>旁证估「${ESTLAB[es]||SPEC[es].n}」</b>`
-         + `<span class="estc">置信${ECF(td)||'—'}</span>`;
+    const xv = td && td.e && td.e.xv;
+    head = `今日 <b>${mdOf(TODAY)}</b> ${SL[SLOPE].sub}：官方日报未发 · `
+         + (xv ? `<b>公告级旁证「${SPEC[es].n}」</b><span class="estc">公告</span>`
+               : `<b>旁证估「${ESTLAB[es]||SPEC[es].n}」</b><span class="estc">置信${ECF(td)||'—'}</span>`);
   }else{
     head = `今日 <b>${mdOf(TODAY)}</b> 官方日报尚未发布`;
   }
@@ -470,6 +474,7 @@ function render(year){
       if(it.lv==='media') cls.push('media');
       if(it.lv==='single') cls.push('single');
       if(es) cls.push('est');
+      if(it.e && it.e.xv) cls.push('xv');
       const disp = es || s;
       const fg = (disp==='NO_RECORD')?'#b4b9be':'#fff';
       cells.push(`<div class="${cls.join(' ')}" data-s="${disp}" data-k="${key}" style="background:${(SPEC[disp]||SPEC.NO_RECORD).c};color:${fg}">${d}</div>`);
@@ -495,7 +500,8 @@ function fillTip(c, e){
       const stt = S(it), es0 = ES(it), s = es0 || stt, sp = SPEC[s] || SPEC.NO_RECORD;
       const dt = new Date(it.d);
       const wd = '日一二三四五六'[dt.getDay()];
-      let h = `<div class="td">${it.d.replace(/-/g,'.')} 周${wd}<span class="ts" style="background:${sp.c};color:#fff">${es0?('估·'+ESTLAB[es0]):sp.n}</span></div>`;
+      const xv0 = it.e && it.e.xv;
+      let h = `<div class="td">${it.d.replace(/-/g,'.')} 周${wd}<span class="ts" style="background:${sp.c};color:#fff">${es0?(xv0?'告·'+SPEC[es0].n:'估·'+ESTLAB[es0]):sp.n}</span></div>`;
       h += `<div style="color:#b9bfc6;font-size:11.5px">${SL[SLOPE].name} · ${sp.t}${it.r&&it.r.length?' · 成因：'+it.r.join('、'):''}</div>`;
       const g = G(it);
       if(g) h += `<div class="tg">${g}</div>`;
@@ -504,10 +510,12 @@ function fillTip(c, e){
         const ck = SL[SLOPE].k.charAt(1);
         const nt = (it.e.nt && it.e.nt[ck]) || [];
         const sg = it.e.sig || {};
-        h += `<div class="te"><b>旁证预估（官方未发）</b>　${ESTLAB[it.e[ck]]||'—'} · 置信${((it.e.c||{})[ck])||'—'}`
+        h += `<div class="te"><b>${xv0?'公告级旁证（官方日报未发）':'旁证预估（官方未发）'}</b>　`
+           + (xv0?SPEC[it.e[ck]].n:((ESTLAB[it.e[ck]]||'—')+' · 置信'+(((it.e.c||{})[ck])||'—')))
            + `<br>天池阵风 ${sg.gust!=null?sg.gust:'—'} km/h（07–17 时最大）`
            + (sg.snow!=null?`　新增积雪 ${sg.snow} cm`:'') + (sg.tmin!=null?`　最低 ${sg.tmin}℃`:'')
            + (nt.length?'<br>'+nt.join('<br>'):'')
+           + (xv0 && it.e.xv.url ? `<br><a href="${it.e.xv.url}" target="_blank" rel="noopener">${it.e.xv.src||'公告原文'}</a>` : '')
            + `<br><span style="color:#8b9298">抓于 ${it.e.at||'—'}，官方公报入库后自动比对更正</span></div>`;
       }
       if(it.cr){

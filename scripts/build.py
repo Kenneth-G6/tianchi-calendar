@@ -564,10 +564,42 @@ def main():
         # 每日刷新「今天」的预估（气象更新更准）
         if today_cst.isoformat() in prov and today_cst.isoformat() in wx:
             q = xc
-            e0 = SIG.estimate_day(today_cst.isoformat(), wx, cal, truth, qunar=q)
+            prev = prov[today_cst.isoformat()]
+            e0 = SIG.estimate_day(today_cst.isoformat(), wx, cal, truth, qunar=q,
+                                  qwin=prev.get("tkwin"))
             if e0:
-                e0["resolved"] = prov[today_cst.isoformat()].get("resolved")
+                e0["resolved"] = prev.get("resolved")
                 prov[today_cst.isoformat()] = e0
+
+        # (c) 外部公告级旁证：澎湃未入库时，用景区公告（转载）覆盖同日预估
+        try:
+            exts = json.load(open(os.path.join(DATA, "external.json"), encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            exts = []
+        for ex in exts or []:
+            d0 = (ex or {}).get("date")
+            if not d0 or d0 in truth:
+                continue
+            rec0 = prov.get(d0) or {"date": d0, "at": (ex.get("at") or "")[:16],
+                                    "conf": {}, "notes": {}, "sig": {}}
+            for sk in ("n", "w", "s"):
+                v = ((ex.get("slopes") or {}).get(sk))
+                if not v:
+                    continue
+                rec0["s" + sk] = v
+                rec0.setdefault("conf", {})[sk] = "公告"
+                nb = (rec0.get("notes") or {}).get(sk)
+                if not isinstance(nb, dict):
+                    nb = {"notes": []}
+                nb = dict(nb)
+                nb["notes"] = [t for t in (nb.get("notes") or []) if "公告级" not in t]
+                nb["notes"].append("公告级旁证：" + (ex.get("note") or ""))
+                rec0["notes"] = dict(rec0.get("notes") or {})
+                rec0["notes"][sk] = nb
+            rec0["xv"] = {"at": (ex.get("at") or "")[:16], "src": ex.get("source") or "",
+                          "url": ex.get("url") or "", "note": ex.get("note") or ""}
+            prov[d0] = rec0
+            print(f"[est] {d0} 已用公告级旁证覆盖：北={rec0.get('sn')} 西={rec0.get('sw')} 南={rec0.get('ss')}")
 
         try:
             old = json.load(open(PROV, encoding="utf-8")) if os.path.exists(PROV) else []
@@ -600,6 +632,7 @@ def main():
                              for k in ("n", "w", "s")},
                       "pp": {k: ((r.get("notes") or {}).get(k) or {}).get("p")
                              for k in ("n", "w", "s")},
+                      "xv": r.get("xv"),
                   })(prov.get(x["date"])) if x["status"] == "NO_RECORD" else None,
                   "cr": (lambda r: None if not r else {
                       "est": r.get("est"), "real": r.get("real"),

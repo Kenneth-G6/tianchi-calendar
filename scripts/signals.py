@@ -162,7 +162,7 @@ def _daterange(a, b):
         d += datetime.timedelta(days=1)
 
 
-def estimate_one(sk, gust, wspd, snow_day, tmin, cal, qunar):
+def estimate_one(sk, gust, wspd, snow_day, tmin, cal, qunar, qwin=None):
     """单坡预估。返回 (status, conf, basis_dict)"""
     lo, hi = _bin_of(gust)
     row = next((r for r in cal[sk]["bins"] if r["lo"] == lo), None)
@@ -182,17 +182,25 @@ def estimate_one(sk, gust, wspd, snow_day, tmin, cal, qunar):
 
     # 票务信号（仅北坡主峰车票）。注意：只有营业时段内（07:00–15:30）票务才带判据力；
     # 凌晨抓到的「今日可订」只是系统未做当日开关，傍晚抓到的「已停售」也只是过了 15:30 停售时间，均不计入。
-    if qunar and qunar.get("ok") and sk == "n":
+    tk, tk_src = None, None
+    if sk == "n" and ((qunar and qunar.get("ok")) or qwin):
         now_h = datetime.datetime.now(CST).strftime("%H:%M")
-        if "07:00" <= now_h < "15:30":
-            if qunar.get("today_bookable") is True:
-                p = min(1.0, p + 0.12)
-                notes.append("票务：营业时段内今日主峰票仍可订（+12%）")
-            elif qunar.get("today_bookable") is False:
-                p = max(0.0, p * 0.80)
-                notes.append("票务：营业时段内今日主峰票已不可订（×0.80）")
+        inwin = bool(qunar and qunar.get("ok")) and "07:00" <= now_h < "15:30"
+        if inwin:
+            tk, tk_src = qunar.get("today_bookable"), "本次"
+        elif qwin and qwin.get("bookable") in (True, False):
+            # 当日营业窗口内曾抓到的票务读数要留存，不能因傍晚刷新而丢失判据力
+            tk, tk_src = qwin["bookable"], f"留存 {qwin.get('at','')}"
+        if tk is True:
+            p = min(1.0, p + 0.12)
+            notes.append(f"票务（{tk_src}）：营业时段内今日主峰票仍可订（+12%）")
+        elif tk is False:
+            p = max(0.0, p * 0.80)
+            notes.append(f"票务（{tk_src}）：营业时段内今日主峰票已不可订（×0.80）")
+        elif inwin:
+            notes.append(f"票务抓取时刻 {now_h} 在判据窗口但无当日状态")
         else:
-            notes.append(f"票务抓取时刻 {now_h} 不在判据窗口（07:00–15:30），本次不计入")
+            notes.append(f"票务抓取时刻 {now_h} 不在判据窗口（07:00–15:30）且无窗口内留存，本次不计入")
 
     # 定性
     if p >= 0.70:
@@ -207,11 +215,12 @@ def estimate_one(sk, gust, wspd, snow_day, tmin, cal, qunar):
         s, conf = "CLOSED_TIANCHI", ("高" if n >= 20 else "中")
     basis = {"gust": round(gust, 1), "wspd": round(wspd or 0, 1), "snow": snow_day,
              "tmin": tmin, "p": round(p, 3), "n": n, "play": play, "rate": rate,
-             "notes": notes, "bin": [lo, hi]}
+             "notes": notes, "bin": [lo, hi],
+             "tk": tk, "tk_src": tk_src}
     return s, conf, basis
 
 
-def estimate_day(date, wx, cal, day_status, qunar=None):
+def estimate_day(date, wx, cal, day_status, qunar=None, qwin=None):
     """给缺失公报的一天出三坡预估。"""
     w = wx.get(date)
     if not w:
@@ -222,8 +231,15 @@ def estimate_day(date, wx, cal, day_status, qunar=None):
                   "snow": w.get("snow_day"), "tmin": w.get("tmin"), "tmax": w.get("tmax")}
     for sk in SLOPES:
         s, conf, basis = estimate_one(sk, w.get("gust") or 0, w.get("wspd") or 0,
-                                      w.get("snow_day") or 0, w.get("tmin"), cal, qunar)
+                                      w.get("snow_day") or 0, w.get("tmin"), cal, qunar, qwin)
         out["s" + sk] = s
         out["conf"][sk] = conf
         out["notes"][sk] = basis
+    bn = out["notes"].get("n") or {}
+    if bn.get("tk") in (True, False):
+        # 留存窗口内读数，供同日傍晚刷新时继续沿用
+        out["tkwin"] = ({"bookable": bn["tk"], "at": out["at"]}
+                        if bn.get("tk_src") == "本次" else dict(qwin or {}))
+    elif qwin:
+        out["tkwin"] = dict(qwin)
     return out

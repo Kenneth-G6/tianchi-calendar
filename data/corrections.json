@@ -20,5 +20,27 @@
    }
   },
   "at": "2026-11-29 09:00"
+ },
+ {
+  "date": "2026-11-29",
+  "est": {
+   "n": "CLOSED_TIANCHI",
+   "w": "CLOSED_TIANCHI",
+   "s": "CLOSED_TIANCHI"
+  },
+  "real": {
+   "n": "VEHICLE_STOP",
+   "w": "OPEN",
+   "s": "CLOSED_SEASON"
+  },
+  "diffs": {
+   "w": {
+    "est": "CLOSED_TIANCHI",
+    "real": "OPEN",
+    "est_b": "不可游",
+    "real_b": "可游"
+   }
+  },
+  "at": "2026-11-30 09:10"
  }
 ]
