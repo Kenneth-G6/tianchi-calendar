@@ -147,6 +147,15 @@ def build_calibration(day_status):
     return cal
 
 
+def _south_offseason(date):
+    """南景区季节性闭园窗口：10-17 → 次年 05-24（历年实际观测）。"""
+    try:
+        _, m, d = (int(x) for x in date.split("-"))
+    except Exception:
+        return False
+    return (m, d) >= (10, 17) or (m, d) <= (5, 24)
+
+
 def _bin_of(gust):
     for lo, hi in GUST_BINS:
         if lo <= gust < hi:
@@ -230,6 +239,15 @@ def estimate_day(date, wx, cal, day_status, qunar=None, qwin=None):
     out["sig"] = {"gust": round(w.get("gust") or 0, 1), "wspd": round(w.get("wspd") or 0, 1),
                   "snow": w.get("snow_day"), "tmin": w.get("tmin"), "tmax": w.get("tmax")}
     for sk in SLOPES:
+        if sk == "s" and _south_offseason(date):
+            # 南景区每年 10 月中下旬起季节性闭园，次年 5 月下旬重开。
+            # 此时段风场再大也不是「天池关闭」，不能套用分档率，否则整个冬天都在误标。
+            out["ss"] = "CLOSED_SEASON"
+            out["conf"]["s"] = "高"
+            out["notes"]["s"] = {"notes": [
+                "南景区季节性闭园（历年 10 月中下旬起、次年 5 月下旬重开），非当日天气导致"],
+                "gust": round(w.get("gust") or 0, 1), "snow": w.get("snow_day")}
+            continue
         s, conf, basis = estimate_one(sk, w.get("gust") or 0, w.get("wspd") or 0,
                                       w.get("snow_day") or 0, w.get("tmin"), cal, qunar, qwin)
         out["s" + sk] = s
