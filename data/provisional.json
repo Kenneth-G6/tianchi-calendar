@@ -525,6 +525,99 @@
    "bookable": false,
    "at": "2026-12-03 09:05"
   },
+  "resolved": {
+   "at": "2026-12-04 13:29",
+   "real": {
+    "n": "CLOSED_AREA",
+    "w": "CLOSED_AREA",
+    "s": "CLOSED_SEASON"
+   },
+   "diffs": {
+    "n": {
+     "est": "UNCERTAIN",
+     "real": "CLOSED_AREA",
+     "est_b": "存疑",
+     "real_b": "不可游"
+    },
+    "w": {
+     "est": "UNCERTAIN",
+     "real": "CLOSED_AREA",
+     "est_b": "存疑",
+     "real_b": "不可游"
+    }
+   }
+  }
+ },
+ {
+  "date": "2026-12-04",
+  "at": "2026-12-04 13:29",
+  "sn": "CLOSED_TIANCHI",
+  "sw": "CLOSED_TIANCHI",
+  "ss": "CLOSED_SEASON",
+  "conf": {
+   "n": "高",
+   "w": "中",
+   "s": "高"
+  },
+  "sig": {
+   "gust": 112.7,
+   "wspd": 44.8,
+   "snow": 0.0,
+   "tmin": -13.9,
+   "tmax": -10.7
+  },
+  "notes": {
+   "n": {
+    "gust": 112.7,
+    "wspd": 44.8,
+    "snow": 0,
+    "tmin": -13.9,
+    "p": 0.0,
+    "n": 22,
+    "play": 0,
+    "rate": 0.0,
+    "notes": [
+     "天池风场（ERA5/模型）07–17时最大阵风 113 km/h（90–120 档，历史 22 天可游 0 天 = 0.0%）",
+     "票务（本次）：营业时段内今日主峰票已不可订（×0.80）"
+    ],
+    "bin": [
+     90,
+     120
+    ],
+    "tk": false,
+    "tk_src": "本次"
+   },
+   "w": {
+    "gust": 112.7,
+    "wspd": 44.8,
+    "snow": 0,
+    "tmin": -13.9,
+    "p": 0.182,
+    "n": 22,
+    "play": 4,
+    "rate": 18.2,
+    "notes": [
+     "天池风场（ERA5/模型）07–17时最大阵风 113 km/h（90–120 档，历史 22 天可游 4 天 = 18.2%）"
+    ],
+    "bin": [
+     90,
+     120
+    ],
+    "tk": null,
+    "tk_src": null
+   },
+   "s": {
+    "notes": [
+     "南景区季节性闭园（历年 10 月中下旬起、次年 5 月下旬重开），非当日天气导致"
+    ],
+    "gust": 112.7,
+    "snow": 0.0
+   }
+  },
+  "tkwin": {
+   "bookable": false,
+   "at": "2026-12-04 13:29"
+  },
   "resolved": null
  }
 ]

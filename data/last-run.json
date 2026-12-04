@@ -1,22 +1,24 @@
 {
- "updated_at_cst": "2026-12-03 09:05:27",
- "missing_recent_dates": [],
+ "updated_at_cst": "2026-12-04 13:29:03",
+ "missing_recent_dates": [
+  "2026-12-04"
+ ],
  "today_in_cache": false,
- "latest_data_date": "2026-12-03",
+ "latest_data_date": "2026-12-04",
  "mode": "incremental",
  "list_api_ok": true,
  "scanned_articles": 100,
- "dailies_in_cache": 279,
- "new_details_fetched": 0,
- "window_days": 1121,
+ "dailies_in_cache": 280,
+ "new_details_fetched": 1,
+ "window_days": 1122,
  "figures": "2026",
- "play_rate_pct": 49.1,
- "daily_bulletins": 277,
+ "play_rate_pct": 48.9,
+ "daily_bulletins": 278,
  "qunar_ok": true,
  "qunar_today_bookable": false,
  "qunar_tomorrow_bookable": true,
  "qunar_bookable_dates": [
-  "2026-12-04",
-  "2026-12-05"
+  "2026-12-05",
+  "2026-12-06"
  ]
 }
