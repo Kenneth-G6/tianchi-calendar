@@ -1,5 +1,5 @@
 {
- "updated_at_cst": "2026-12-04 13:29:03",
+ "updated_at_cst": "2026-12-04 18:21:18",
  "missing_recent_dates": [
   "2026-12-04"
  ],
@@ -9,7 +9,7 @@
  "list_api_ok": true,
  "scanned_articles": 100,
  "dailies_in_cache": 280,
- "new_details_fetched": 1,
+ "new_details_fetched": 0,
  "window_days": 1122,
  "figures": "2026",
  "play_rate_pct": 48.9,
