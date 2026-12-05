@@ -1,13 +1,15 @@
 {
- "updated_at_cst": "2026-12-05 09:09:55",
- "missing_recent_dates": [],
+ "updated_at_cst": "2026-12-05 18:21:21",
+ "missing_recent_dates": [
+  "2026-12-05"
+ ],
  "today_in_cache": false,
  "latest_data_date": "2026-12-05",
  "mode": "incremental",
  "list_api_ok": true,
  "scanned_articles": 100,
  "dailies_in_cache": 281,
- "new_details_fetched": 1,
+ "new_details_fetched": 0,
  "window_days": 1123,
  "figures": "2026",
  "play_rate_pct": 48.7,
