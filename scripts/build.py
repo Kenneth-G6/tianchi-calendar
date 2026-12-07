@@ -533,7 +533,9 @@ def main():
             if d0 not in truth or rec0.get("resolved"):
                 continue
             real = {sk: truth[d0][sk] for sk in ("n", "w", "s")}
-            est = {sk: (rec0.get("s" + sk) or "NO_RECORD") for sk in ("n", "w", "s")}
+            # 若当日先被公告级旁证覆盖，比对须回到「覆盖前的原始预估」，否则会误判为一致
+            base = rec0.get("raw") or rec0
+            est = {sk: (base.get("s" + sk) or "NO_RECORD") for sk in ("n", "w", "s")}
 
             def _b(s):
                 return "可游" if s in PLAY else ("存疑" if s == "UNCERTAIN" else "不可游")
@@ -582,6 +584,11 @@ def main():
                 continue
             rec0 = prov.get(d0) or {"date": d0, "at": (ex.get("at") or "")[:16],
                                     "conf": {}, "notes": {}, "sig": {}}
+            # 覆盖前把原始预估留存到 raw，供官方入库后的比对与「原估」气泡使用
+            if "raw" not in rec0 and rec0.get("sn") and not rec0.get("xv"):
+                rec0["raw"] = {"sn": rec0.get("sn"), "sw": rec0.get("sw"), "ss": rec0.get("ss"),
+                               "conf": rec0.get("conf") or {}, "sig": rec0.get("sig") or {},
+                               "at": rec0.get("at")}
             for sk in ("n", "w", "s"):
                 v = ((ex.get("slopes") or {}).get(sk))
                 if not v:
