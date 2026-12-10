@@ -1,6 +1,7 @@
 {
- "updated_at_cst": "2026-12-10 09:12:49",
+ "updated_at_cst": "2026-12-10 18:20:47",
  "missing_recent_dates": [
+  "2026-12-10",
   "2026-12-05"
  ],
  "today_in_cache": false,
@@ -18,8 +19,8 @@
  "qunar_today_bookable": false,
  "qunar_tomorrow_bookable": true,
  "qunar_bookable_dates": [
-  "2026-01-01",
   "2026-12-11",
-  "2026-12-12"
+  "2026-12-13",
+  "2026-12-20"
  ]
 }
