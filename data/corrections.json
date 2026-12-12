@@ -164,5 +164,55 @@
    }
   },
   "at": "2026-12-09 18:20"
+ },
+ {
+  "date": "2026-12-10",
+  "est": {
+   "n": "OPEN",
+   "w": "OPEN",
+   "s": "CLOSED_SEASON"
+  },
+  "real": {
+   "n": "CLOSED_AREA",
+   "w": "CLOSED_AREA",
+   "s": "CLOSED_SEASON"
+  },
+  "diffs": {
+   "n": {
+    "est": "OPEN",
+    "real": "CLOSED_AREA",
+    "est_b": "可游",
+    "real_b": "不可游"
+   },
+   "w": {
+    "est": "OPEN",
+    "real": "CLOSED_AREA",
+    "est_b": "可游",
+    "real_b": "不可游"
+   }
+  },
+  "at": "2026-12-12 18:20"
+ },
+ {
+  "date": "2026-12-11",
+  "est": {
+   "n": "OPEN",
+   "w": "OPEN",
+   "s": "CLOSED_SEASON"
+  },
+  "real": {
+   "n": "VEHICLE_STOP",
+   "w": "OPEN",
+   "s": "CLOSED_SEASON"
+  },
+  "diffs": {
+   "n": {
+    "est": "OPEN",
+    "real": "VEHICLE_STOP",
+    "est_b": "可游",
+    "real_b": "不可游"
+   }
+  },
+  "at": "2026-12-12 18:20"
  }
 ]
