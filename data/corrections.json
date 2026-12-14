@@ -236,5 +236,27 @@
    }
   },
   "at": "2026-12-13 09:04"
+ },
+ {
+  "date": "2026-12-13",
+  "est": {
+   "n": "UNCERTAIN",
+   "w": "OPEN",
+   "s": "CLOSED_SEASON"
+  },
+  "real": {
+   "n": "VEHICLE_STOP",
+   "w": "OPEN",
+   "s": "CLOSED_SEASON"
+  },
+  "diffs": {
+   "n": {
+    "est": "UNCERTAIN",
+    "real": "VEHICLE_STOP",
+    "est_b": "存疑",
+    "real_b": "不可游"
+   }
+  },
+  "at": "2026-12-14 09:02"
  }
 ]
