@@ -571,6 +571,14 @@ def main():
                                   qwin=prev.get("tkwin"))
             if e0:
                 e0["resolved"] = prev.get("resolved")
+                # 当天预估会随气象刷新而变，但「原估」应固定为用户当天最早看到的那一版，
+                # 否则官方入库后比对用的是晚间重算值，更正记录会失真
+                if prev.get("raw"):
+                    e0["raw"] = prev["raw"]
+                elif prev.get("sn") and not prev.get("xv") and prev.get("at") != e0.get("at"):
+                    e0["raw"] = {"sn": prev.get("sn"), "sw": prev.get("sw"), "ss": prev.get("ss"),
+                                 "conf": prev.get("conf") or {}, "sig": prev.get("sig") or {},
+                                 "at": prev.get("at")}
                 prov[today_cst.isoformat()] = e0
 
         # (c) 外部公告级旁证：澎湃未入库时，用景区公告（转载）覆盖同日预估
