@@ -324,5 +324,33 @@
    }
   },
   "at": "2026-12-25 08:52"
+ },
+ {
+  "date": "2026-12-25",
+  "est": {
+   "n": "UNCERTAIN",
+   "w": "UNCERTAIN",
+   "s": "CLOSED_SEASON"
+  },
+  "real": {
+   "n": "VEHICLE_STOP",
+   "w": "CLOSED_AREA",
+   "s": "CLOSED_SEASON"
+  },
+  "diffs": {
+   "n": {
+    "est": "UNCERTAIN",
+    "real": "VEHICLE_STOP",
+    "est_b": "存疑",
+    "real_b": "不可游"
+   },
+   "w": {
+    "est": "UNCERTAIN",
+    "real": "CLOSED_AREA",
+    "est_b": "存疑",
+    "real_b": "不可游"
+   }
+  },
+  "at": "2026-12-26 08:51"
  }
 ]
