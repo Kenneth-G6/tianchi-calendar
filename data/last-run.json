@@ -1,6 +1,7 @@
 {
- "updated_at_cst": "2027-01-01 08:54:41",
+ "updated_at_cst": "2027-01-01 18:21:44",
  "missing_recent_dates": [
+  "2027-01-01",
   "2026-12-26"
  ],
  "today_in_cache": false,
@@ -15,10 +16,9 @@
  "play_rate_pct": 46.6,
  "daily_bulletins": 298,
  "qunar_ok": true,
- "qunar_today_bookable": true,
+ "qunar_today_bookable": false,
  "qunar_tomorrow_bookable": true,
  "qunar_bookable_dates": [
-  "2027-01-01",
   "2027-01-02",
   "2027-01-03",
   "2027-01-04"
