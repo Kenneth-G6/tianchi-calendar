@@ -344,7 +344,9 @@ const LATEST = DAYS[DAYS.length-1].d;
 let SLOPE = (location.hash||'').replace('#','') || 'n';
 if(!SL[SLOPE]) SLOPE='n';
 let active = null;
-let curYear = +YEARS[YEARS.length-1];
+/* 默认落在「最近一个已有官方记录的年份」，避免 1 月 1 日首屏是一整年空白 */
+const LAST_REC_YEAR = (()=>{ const r=DAYS.filter(d=>d.s!=='NO_RECORD'); return r.length? +r[r.length-1].d.slice(0,4) : +YEARS[YEARS.length-1]; })();
+let curYear = LAST_REC_YEAR;
 
 const S = dt => (dt && dt[SL[SLOPE].k]) || 'NO_RECORD';
 const G = dt => (dt && dt[SL[SLOPE].g]) || '';

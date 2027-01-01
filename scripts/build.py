@@ -438,7 +438,8 @@ def main():
     end = datetime.date.fromisoformat(latest)
     # 页面要能显示「今天」：当天即便尚无官方公报，也要占一格（否则 19:00 打开是空白）
     today_cst = datetime.datetime.now(CST).date()
-    if today_cst > end and today_cst.year == end.year:
+    # 跨年也要延伸：否则 1 月 1 日当天既无格子也无预估
+    if today_cst > end:
         end = today_cst
     serial, d = [], START_DATE
     while d <= end:
@@ -453,7 +454,7 @@ def main():
     # 疫情/存档未覆盖的期间不计入分母：以当年或全局最早公报日中的较晚者为起点
     first_daily = datetime.date.fromisoformat(min(x["date"] for x in serial if x["level"] == "daily"))
     y_start = max(START_DATE, datetime.date(YR, 1, 1), first_daily).isoformat()
-    yv = [x for x in serial if x["date"] >= y_start]
+    yv = [x for x in serial if y_start <= x["date"] <= f"{YR}-12-31"]
     rec = [x for x in yv if x["status"] != "NO_RECORD"]
     play = [x for x in rec if x["status"] in PLAY]
     c = Counter(x["status"] for x in rec)
