@@ -440,5 +440,27 @@
    }
   },
   "at": "2026-12-31 18:20"
+ },
+ {
+  "date": "2027-01-01",
+  "est": {
+   "n": "CLOSED_TIANCHI",
+   "w": "UNCERTAIN",
+   "s": "CLOSED_SEASON"
+  },
+  "real": {
+   "n": "VEHICLE_STOP",
+   "w": "OPEN",
+   "s": "CLOSED_SEASON"
+  },
+  "diffs": {
+   "w": {
+    "est": "UNCERTAIN",
+    "real": "OPEN",
+    "est_b": "存疑",
+    "real_b": "可游"
+   }
+  },
+  "at": "2027-01-02 08:51"
  }
 ]
