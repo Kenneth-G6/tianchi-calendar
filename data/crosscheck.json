@@ -2,32 +2,6 @@
  {
   "ok": true,
   "bookable": [
-   "2026-12-14",
-   "2026-12-16",
-   "2026-12-20"
-  ],
-  "today_bookable": false,
-  "tomorrow_bookable": true,
-  "past_sale_cutoff": true,
-  "checked_at": "2026-12-13 18:20",
-  "err": ""
- },
- {
-  "ok": true,
-  "bookable": [
-   "2026-12-14",
-   "2026-12-16",
-   "2026-12-20"
-  ],
-  "today_bookable": false,
-  "tomorrow_bookable": true,
-  "past_sale_cutoff": true,
-  "checked_at": "2026-12-13 18:20",
-  "err": ""
- },
- {
-  "ok": true,
-  "bookable": [
    "2026-12-15",
    "2026-12-16",
    "2026-12-20"
@@ -804,6 +778,32 @@
   "tomorrow_bookable": true,
   "past_sale_cutoff": false,
   "checked_at": "2027-01-02 08:51",
+  "err": ""
+ },
+ {
+  "ok": true,
+  "bookable": [
+   "2027-01-03",
+   "2027-01-04",
+   "2027-01-05"
+  ],
+  "today_bookable": false,
+  "tomorrow_bookable": true,
+  "past_sale_cutoff": true,
+  "checked_at": "2027-01-02 18:20",
+  "err": ""
+ },
+ {
+  "ok": true,
+  "bookable": [
+   "2027-01-03",
+   "2027-01-04",
+   "2027-01-05"
+  ],
+  "today_bookable": false,
+  "tomorrow_bookable": true,
+  "past_sale_cutoff": true,
+  "checked_at": "2027-01-02 18:20",
   "err": ""
  }
 ]
